@@ -1,0 +1,6 @@
+# DSH 工作目录：agent 生成的文件不需要入库
+dsh-workspace/
+
+# Node / 通用
+node_modules/
+*.log

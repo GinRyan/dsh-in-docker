@@ -1,0 +1,21 @@
+services:
+  dsh-web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: dsh-web
+    ports:
+      # 只暴露到 Windows 本机回环，不暴露到局域网
+      # 宿主 3080 -> 容器 3081(socat) -> 容器内 127.0.0.1:3080(dsh)
+      - "3080:3081"
+    volumes:
+      # 工作目录：agent 的所有文件改动都落在这里；改成你自己的目录即可
+      - ./dsh-workspace:/root/
+    environment:
+      # dsh 配置、profiles、凭据都存 DSH_HOME 下，因挂载在 /root 上而持久化
+      - DSH_HOME=/root/.dsh-home
+      # 直接读 Windows 环境变量；没设置时 compose 会报错提示，而不是静默注入空值
+      # - DEEPSEEK_API_KEY=${DEEPSEEK_API_KEY}
+      # 走本地网关/代理时放开下面这行（host.docker.internal 指向 Windows 宿主机）
+      # - DEEPSEEK_BASE_URL=http://host.docker.internal:8000/v1
+    restart: unless-stopped
